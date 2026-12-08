@@ -55,6 +55,7 @@ const portfolioItems = [
 ]
 
 function App() {
+  const [loading, setLoading] = useState(true)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [modalImage, setModalImage] = useState(null)
   const [showContactModal, setShowContactModal] = useState(false)
@@ -72,6 +73,14 @@ function App() {
   const dragCurrentX = useRef(0)
   const autoSlideTimer = useRef(null)
 
+  // Hide loader after page load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false)
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [])
+
   // Auto-slide every 3 seconds
   useEffect(() => {
     const startAutoSlide = () => {
@@ -84,6 +93,161 @@ function App() {
     startAutoSlide()
     return () => {
       if (autoSlideTimer.current) clearInterval(autoSlideTimer.current)
+    }
+  }, [])
+
+  // Particle Canvas Background
+  useEffect(() => {
+    const canvas = document.getElementById('particleCanvas')
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+
+    const particles = []
+    const isMobile = window.innerWidth < 768
+    const particleCount = isMobile ? 33 : 100
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width
+        this.y = Math.random() * canvas.height
+        this.vx = (Math.random() - 0.5) * 0.5
+        this.vy = (Math.random() - 0.5) * 0.5
+        this.radius = Math.random() * 2 + 1
+      }
+
+      update() {
+        this.x += this.vx
+        this.y += this.vy
+
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1
+      }
+
+      draw() {
+        ctx.beginPath()
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255, 107, 107, 0.5)'
+        ctx.fill()
+      }
+    }
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle())
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      particles.forEach((particle) => {
+        particle.update()
+        particle.draw()
+      })
+      particles.forEach((p1, i) => {
+        particles.slice(i + 1).forEach((p2) => {
+          const dx = p1.x - p2.x
+          const dy = p1.y - p2.y
+          const distance = Math.sqrt(dx * dx + dy * dy)
+          if (distance < 120) {
+            ctx.beginPath()
+            ctx.moveTo(p1.x, p1.y)
+            ctx.lineTo(p2.x, p2.y)
+            ctx.strokeStyle = `rgba(255, 107, 107, ${0.2 * (1 - distance / 120)})`
+            ctx.stroke()
+          }
+        })
+      })
+      requestAnimationFrame(animate)
+    }
+
+    animate()
+
+    const handleResize = () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+      const newIsMobile = window.innerWidth < 768
+      const newParticleCount = newIsMobile ? 33 : 100
+      while (particles.length < newParticleCount) {
+        particles.push(new Particle())
+      }
+      if (particles.length > newParticleCount) {
+        particles.splice(newParticleCount)
+      }
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  // Navbar scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      const navbar = document.getElementById('navbar')
+      if (navbar) {
+        navbar.classList.toggle('scrolled', window.scrollY > 50)
+      }
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  // Intersection Observer for scroll animations
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.classList.add('visible')
+            }, index * 100)
+          }
+        })
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      }
+    )
+
+    const elements = document.querySelectorAll('.work-box, .fade-in-left, .fade-in-right, .fade-in-up')
+    elements.forEach((el) => observer.observe(el))
+
+    return () => {
+      elements.forEach((el) => observer.unobserve(el))
+    }
+  }, [])
+
+  // Smooth scroll for navigation links
+  useEffect(() => {
+    const handleClick = (e) => {
+      const href = e.currentTarget.getAttribute('href')
+      if (href && href.startsWith('#')) {
+        e.preventDefault()
+        const target = document.querySelector(href)
+        if (target) {
+          // Get navbar height for offset
+          const navbar = document.getElementById('navbar')
+          const navbarHeight = navbar ? navbar.offsetHeight : 80
+          const targetPosition = target.getBoundingClientRect().top + window.pageYOffset
+          const offsetPosition = targetPosition - navbarHeight - 20 // Extra 20px padding
+          
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          })
+          
+          // Close mobile menu after clicking
+          setMobileMenuOpen(false)
+        }
+      }
+    }
+
+    const links = document.querySelectorAll('a[href^="#"]')
+    links.forEach((link) => link.addEventListener('click', handleClick))
+
+    return () => {
+      links.forEach((link) => link.removeEventListener('click', handleClick))
     }
   }, [])
 
@@ -304,7 +468,7 @@ function App() {
       <canvas id="particleCanvas"></canvas>
 
       {/* Loader */}
-      <div className="circular-loader" id="loader">
+      <div className={`circular-loader ${!loading ? 'hidden' : ''}`} id="loader">
         <div className="loader-text">Клик сайт</div>
         <div className="loader-rings">
           <div className="ring"></div>
