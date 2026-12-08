@@ -19,7 +19,7 @@ function processDirectory(dir) {
     
     if (stat.isDirectory()) {
       processDirectory(fullPath)
-    } else if (item.endsWith('.html') || item.endsWith('.css') || item.endsWith('.js')) {
+    } else if (item.endsWith('.html') || item.endsWith('.css') || item.endsWith('.js') || item.endsWith('.php')) {
       try {
         const content = readFileSync(fullPath, 'utf8')
         const converted = convertToCRLF(content)
