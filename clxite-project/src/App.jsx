@@ -95,25 +95,6 @@ function App() {
     }, 3000)
   }
 
-  useEffect(() => {
-    // Load external CSS
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/main.css';
-    document.head.appendChild(link);
-
-    // Load external JS
-    const script = document.createElement('script');
-    script.src = '/main.js';
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      document.head.removeChild(link);
-      document.body.removeChild(script);
-    };
-  }, []);
-
   // Mobile menu handlers
   useEffect(() => {
     const handleClickOutside = (e) => {
