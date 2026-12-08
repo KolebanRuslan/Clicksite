@@ -5,9 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "copy-images": "node scripts/copy-images.js",
-    "prebuild": "npm run copy-images",
     "build": "vite build",
+    "postbuild": "node scripts/convert-to-windows.js",
     "lint": "oxlint",
     "preview": "vite preview"
   },

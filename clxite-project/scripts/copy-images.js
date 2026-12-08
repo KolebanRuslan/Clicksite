@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
 const srcDir = join(__dirname, '../src/assets/images')
-const destDir = join(__dirname, '../public/images')
+const destDir = join(__dirname, '../dist/images')
 
 function copyDirectory(src, dest) {
   // Create destination directory if it doesn't exist
@@ -34,6 +34,6 @@ function copyDirectory(src, dest) {
   })
 }
 
-console.log('Copying images from src/assets/images to public/images...')
+console.log('Copying images from src/assets/images to dist/images...')
 copyDirectory(srcDir, destDir)
 console.log('✓ All images copied successfully!')

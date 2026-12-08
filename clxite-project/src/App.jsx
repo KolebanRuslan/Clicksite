@@ -21,8 +21,9 @@ const getImagePath = (path) => {
     }
     return devImages[path] || logoDev
   }
-  // In production, use public folder path
-  return `/images/${path}`
+  // In production, use root path (Vite copies imported assets to root)
+  const fileName = path.split('/').pop() // Get just the filename
+  return `/${fileName}`
 }
 
 // Portfolio items data
